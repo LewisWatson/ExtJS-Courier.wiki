@@ -62,16 +62,17 @@ Change directory into `~/Sencha/workspaces`
 
 This will generate an empty application that we can then adapt to our needs. Its a fully operational app so we can compile it
 
-    cd courier
-    sencha app build
+    $ cd courier
+    $ sencha app build
 
 We can even start up a simple web server and view it
 
-    sencha web start
+    $ cd ..
+    $ sencha web start
     Sencha Cmd v5.1.2.52
     [INF] Mapping http://localhost:1841/ to ....
     [INF] ------------------------------------------------------------------
     [INF] Starting web server at : http://localhost:1841
     [INF] ------------------------------------------------------------------
 
-Open 
+You should find a development version of courier at [http://localhost:1841/courier/](http://localhost:1841/courier/) and an optimised production version at [http://localhost:1841/build/production/Courier/](http://localhost:1841/build/production/Courier/)
