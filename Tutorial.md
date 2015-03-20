@@ -75,4 +75,9 @@ We can even start up a simple web server and view it
     [INF] Starting web server at : http://localhost:1841
     [INF] ------------------------------------------------------------------
 
-You should find a development version of courier at [http://localhost:1841/courier/](http://localhost:1841/courier/) and an optimised production version at [http://localhost:1841/build/production/Courier/](http://localhost:1841/build/production/Courier/)
+You should find a development version of courier at <http://localhost:1841/courier/> and an optimised production version at <http://localhost:1841/build/production/Courier/>.
+
+## Creating the Model
+
+We are going to display some parcel data from the following JSON
+    
