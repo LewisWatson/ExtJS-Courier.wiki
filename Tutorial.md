@@ -60,7 +60,10 @@ Change directory into `~/Sencha/workspaces`
 
     sencha -sdk ext generate app Courier courier
 
-This will generate an empty application that we can then adapt to our needs. It's a fully operational app so we can build it
+This will generate an empty application that we can then adapt to our needs. 
+
+### Building the Courier App
+It's a fully operational app so we can build it
 
     $ cd courier
     $ sencha app build
@@ -76,6 +79,12 @@ We can even start up a simple web server and view it
     [INF] ------------------------------------------------------------------
 
 You should find a development version of `courier` at <http://localhost:1841/courier/> and an optimised production version at <http://localhost:1841/build/production/Courier/>.
+
+For the remainder of this tutorial we are going to use the `sencha app watch` that will watch the files in the `Courier` app and automatically update a running web server.
+
+If you still have `sencha web start` running then stop it with `ctrl-c` and start `sencha app watch`.
+
+You may find that you will need to run `sencha app build` in order to update the production version of the app. `sencha app watch` should keep the development version up to date.
 
 ### The Model
 
@@ -118,7 +127,7 @@ Use Sencha Cmd to generate a model class for the courier app. From the Courier a
 
     $ sencha generate model Parcel id:int,description:string,location:int
 
-Which will generate `courier\app\model\Parcel.js`
+Which will generate `/courierapp/model/Parcel.js`
 
     Ext.define('Courier.model.Parcel', {
         extend: 'Ext.data.Model',
@@ -133,7 +142,7 @@ Which will generate `courier\app\model\Parcel.js`
 
 ### Parcel Store
 
-In order to load data into the application, we will need to create a store. Sencha Cmd doesn't support store generation so create `courier\app\store\Parcels.js`
+In order to load data into the application, we will need to create a store. Sencha Cmd doesn't support store generation so create `courier/app/store/Parcels.js`
 
     Ext.define('Courier.store.Parcels', {
         extend: 'Ext.data.Store',
@@ -143,7 +152,7 @@ In order to load data into the application, we will need to create a store. Senc
 
         proxy: {
             type: 'ajax',
-            url: 'data/parcels.json',
+            url: 'resources/data/parcels.json',
             reader: {
                 type: 'json',
                 rootProperty: 'data'
@@ -151,7 +160,7 @@ In order to load data into the application, we will need to create a store. Senc
         }
     });
 
-This is going to be a global store so add a reference to `courier\app\Application.js`
+This is going to be a global store so add a reference to `courier/app/Application.js`
 
     Ext.define('Courier.Application', {
         
@@ -164,7 +173,7 @@ This is going to be a global store so add a reference to `courier\app\Applicatio
         ...
     });
 
-Now create a static JSON file for the store to load `courier\data\parcels.json`
+Now create a static JSON file for the store to load `courier/resources/data/parcels.json`
 
     {
         "data": [{
@@ -199,7 +208,7 @@ Now create a static JSON file for the store to load `courier\data\parcels.json`
         "success": true
     }
 
-If you have the server running then you should now be able to view `parcels.json` at <http://localhost:1841/courier/data/parcels.json>
+If you have the server running then you should now be able to view `parcels.json` at <http://localhost:1841/courier/resources/data/parcels.json>
 
 ### Grid View for Parcels
 
@@ -209,7 +218,7 @@ While in the courier directory
 
     sencha generate view parcel.Grid
 
-This will generate three new JavaScript files following the MVVC pattern in `courier\app\view\parcel`. We are following the MVC pattern in this tutorial so delete `GridController.js` and `GridModel.js` and edit `Grid.js` to look like this:
+This will generate three new JavaScript files following the MVVC pattern in `courier/app/view/parcel`. We are following the MVC pattern in this tutorial so delete `GridController.js` and `GridModel.js` and edit `Grid.js` to look like this:
 
     Ext.define("Courier.view.parcel.Grid",{
         extend: "Ext.grid.Panel",
@@ -226,45 +235,19 @@ This will generate three new JavaScript files following the MVVC pattern in `cou
 
 #### Adding parcel-grid to the application
 
-We can use our new parcel-grid by simply adding it to the existing Main view `courier\app\view\main\Main.js`
+We can use our new parcel-grid by simply adding it to the existing Main view `courier/app/view/main/Main.js`
 
-    /**
-     * This class is the main view for the application. It is specified in app.js as the
-     * "autoCreateViewport" property. That setting automatically applies the "viewport"
-     * plugin to promote that instance of this class to the body element.
-     */
     Ext.define('Courier.view.main.Main', {
         extend: 'Ext.container.Container',
         requires: [
-            'Courier.view.main.MainController',
-            'Courier.view.main.MainModel',
+            ...
             'Courier.view.parcel.Grid'
         ],
 
-        xtype: 'app-main',
-        
-        controller: 'main',
-        viewModel: {
-            type: 'main'
-        },
-
-        layout: {
-            type: 'border'
-        },
+        ...
 
         items: [{
-            xtype: 'panel',
-            bind: {
-                title: '{name}'
-            },
-            region: 'west',
-            html: '<ul><li>This area is commonly used for navigation, for example, using a "tree" component.</li></ul>',
-            width: 250,
-            split: true,
-            tbar: [{
-                text: 'Button',
-                handler: 'onClickButton'
-            }]
+            ...
         },{
             region: 'center',
             xtype: 'tabpanel',
@@ -290,16 +273,16 @@ Now we will extend the Courier application by adding a drill down window when us
 
 Just like before, delete the non MVC files `PanelController.js` and `PanelModel.js`.
 
-Edit `courier\app\view\parcel\drilldown\Panel.js` to look like this:
+Edit `courier/app/view/parcel/drilldown/Panel.js` to look like this:
 
     Ext.define("Courier.view.parcel.drilldown.Panel",{
         extend: "Ext.form.Panel",
 
         xtype: "parcel-drilldown-panel",
 
-          defaults: {
-             readOnly: true
-          },
+        defaults: {
+            readOnly: true
+        },
 
         items: [{
             xtype: 'numberfield',
@@ -309,7 +292,7 @@ Edit `courier\app\view\parcel\drilldown\Panel.js` to look like this:
             xtype: 'textfield',
             name: 'description',
             fieldLabel: 'description'
-          }, {
+        }, {
             xtype: 'numberfield',
             name: 'location',
             fieldLabel: 'location'
@@ -320,7 +303,7 @@ Edit `courier\app\view\parcel\drilldown\Panel.js` to look like this:
 
     sencha generate view parcel.drilldown.Window
 
-Delete the non MVC files and edit `courier\app\view\parcel\drilldown\Window.js` to be a window that contains the `parcel-drilldown-panel`.
+Delete the non MVC files and edit `courier/app/view/parcel/drilldown/Window.js` to be a window that contains the `parcel-drilldown-panel`.
 
     Ext.define("Courier.view.parcel.drilldown.Window",{
         extend: "Ext.window.Window",
@@ -343,7 +326,7 @@ We now need some sort of mechanism to display the drill down window when a user 
 
     sencha generate controller view.parcel.Grid
 
-Add the following code to `courier\app\controller\view\parcel\Grid.js` to display the drill down window:
+Add the following code to `courier/app/controller/view/parcel/Grid.js` to display the drill down window:
 
     Ext.define('Courier.controller.view.parcel.Grid', {
         extend: 'Ext.app.Controller',
@@ -375,7 +358,7 @@ Add the following code to `courier\app\controller\view\parcel\Grid.js` to displa
         }
     });
 
-`view.parcel.Grid` controller is going to be a global controller so a reference needs to be added to `courier\app\Application.js`
+`view.parcel.Grid` controller is going to be a global controller so a reference needs to be added to `courier/app/Application.js`
 
     Ext.define('Courier.Application', {
 
@@ -434,7 +417,7 @@ Add the following functionality:
         }
     });
 
-and add the `Parcel` controller to `courier\app\Application.js`
+and add the `Parcel` controller to `courier/app/Application.js`
 
     Ext.define('Courier.Application', {
         
